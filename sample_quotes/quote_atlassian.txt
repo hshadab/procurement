@@ -1,0 +1,38 @@
+ATLASSIAN PTY LTD
+Level 6, 341 George Street
+Sydney NSW 2000, Australia
+ABN: 53 102 443 916
+
+QUOTE / RENEWAL NOTICE
+Quote #: ATL-2025-RN-00847
+Date: January 15, 2025
+Valid Until: February 28, 2025
+
+Bill To:
+  Procurement Department
+  Engineering Division
+
+PRODUCT RENEWAL — Jira Cloud (Standard)
+
+  Description                          Qty   Unit Price     Total
+  ---------------------------------------------------------------
+  Jira Cloud Standard — annual         25    $150.00     $3,750.00
+  Confluence Cloud Standard — annual   25     $30.00       $750.00
+  ---------------------------------------------------------------
+  Subtotal                                               $4,500.00
+  Tax (0% — reverse charge)                                  $0.00
+  ---------------------------------------------------------------
+  TOTAL DUE (USD)                                        $4,500.00
+
+Payment Terms: Net 30
+Delivery: Instant activation upon payment
+
+Notes:
+- This is a standard annual renewal at existing contracted rates.
+- No change in seat count from prior year.
+- Support included: Standard (business hours, online portal).
+
+Thank you for your continued partnership.
+
+Atlassian Sales Team
+renewals@atlassian.com

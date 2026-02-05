@@ -1,0 +1,6 @@
+anthropic
+flask
+requests
+torch
+onnx
+numpy

@@ -1,0 +1,5 @@
+input_shape = [1, 64]
+encoding = "raw"
+labels = ["AUTO_APPROVE", "NEEDS_MANAGER", "NEEDS_VP", "BLOCK"]
+scale = 128
+max_trace_length = 16384

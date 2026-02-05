@@ -1,0 +1,45 @@
+ACME CORP
+Industrial Supply Division
+742 Evergreen Terrace, Suite 400
+Springfield, IL 62704
+
+QUOTATION
+Quote #: AC-2025-HW-1192
+Date: January 18, 2025
+Valid Until: March 15, 2025
+
+Ship To:
+  IT Operations — Data Center
+  Building C, Server Room 2
+
+EQUIPMENT: Dell PowerEdge R760 Rack Servers
+
+  Item                                    Qty   Unit Price      Total
+  --------------------------------------------------------------------
+  Dell PowerEdge R760 2U Server            4    $9,500.00   $38,000.00
+    - 2x Intel Xeon Gold 6448Y
+    - 512GB DDR5 ECC RAM
+    - 2x 1.92TB NVMe SSD
+    - Dual 1400W PSU, Rails
+
+  3-Year ProSupport Plus                   4    $1,500.00    $6,000.00
+
+  Shipping & Handling (freight)            1    $3,000.00    $3,000.00
+  --------------------------------------------------------------------
+  SUBTOTAL                                                  $47,000.00
+  Tax                                                            $0.00
+  --------------------------------------------------------------------
+  TOTAL (USD)                                               $47,000.00
+
+Payment Terms: Net 45
+Estimated Delivery: 4-6 weeks from order confirmation (standard lead time)
+
+Notes:
+- Pricing based on Acme Corp reseller agreement (limited source).
+- No existing master purchase agreement — individual PO required.
+- Configuration validated for ML training workloads per your
+  specifications dated January 10, 2025.
+- Standard manufacturer warranty applies.
+
+Acme Corp Sales
+quotes@acmecorp.com

@@ -1,0 +1,423 @@
+{
+  "vocab_mapping": {
+    "amount_0": {
+      "index": 0,
+      "feature_type": "amount"
+    },
+    "amount_1": {
+      "index": 1,
+      "feature_type": "amount"
+    },
+    "amount_2": {
+      "index": 2,
+      "feature_type": "amount"
+    },
+    "amount_3": {
+      "index": 3,
+      "feature_type": "amount"
+    },
+    "amount_4": {
+      "index": 4,
+      "feature_type": "amount"
+    },
+    "amount_5": {
+      "index": 5,
+      "feature_type": "amount"
+    },
+    "amount_6": {
+      "index": 6,
+      "feature_type": "amount"
+    },
+    "amount_7": {
+      "index": 7,
+      "feature_type": "amount"
+    },
+    "amount_8": {
+      "index": 8,
+      "feature_type": "amount"
+    },
+    "amount_9": {
+      "index": 9,
+      "feature_type": "amount"
+    },
+    "amount_10": {
+      "index": 10,
+      "feature_type": "amount"
+    },
+    "amount_11": {
+      "index": 11,
+      "feature_type": "amount"
+    },
+    "amount_12": {
+      "index": 12,
+      "feature_type": "amount"
+    },
+    "amount_13": {
+      "index": 13,
+      "feature_type": "amount"
+    },
+    "amount_14": {
+      "index": 14,
+      "feature_type": "amount"
+    },
+    "amount_15": {
+      "index": 15,
+      "feature_type": "amount"
+    },
+    "vendor_tier_0": {
+      "index": 16,
+      "feature_type": "vendor_tier"
+    },
+    "vendor_tier_1": {
+      "index": 17,
+      "feature_type": "vendor_tier"
+    },
+    "vendor_tier_2": {
+      "index": 18,
+      "feature_type": "vendor_tier"
+    },
+    "vendor_tier_3": {
+      "index": 19,
+      "feature_type": "vendor_tier"
+    },
+    "vendor_tier_4": {
+      "index": 20,
+      "feature_type": "vendor_tier"
+    },
+    "vendor_tier_5": {
+      "index": 21,
+      "feature_type": "vendor_tier"
+    },
+    "vendor_tier_6": {
+      "index": 22,
+      "feature_type": "vendor_tier"
+    },
+    "vendor_tier_7": {
+      "index": 23,
+      "feature_type": "vendor_tier"
+    },
+    "category_0": {
+      "index": 24,
+      "feature_type": "category"
+    },
+    "category_1": {
+      "index": 25,
+      "feature_type": "category"
+    },
+    "category_2": {
+      "index": 26,
+      "feature_type": "category"
+    },
+    "category_3": {
+      "index": 27,
+      "feature_type": "category"
+    },
+    "category_4": {
+      "index": 28,
+      "feature_type": "category"
+    },
+    "category_5": {
+      "index": 29,
+      "feature_type": "category"
+    },
+    "category_6": {
+      "index": 30,
+      "feature_type": "category"
+    },
+    "category_7": {
+      "index": 31,
+      "feature_type": "category"
+    },
+    "contract_status_0": {
+      "index": 32,
+      "feature_type": "contract_status"
+    },
+    "contract_status_1": {
+      "index": 33,
+      "feature_type": "contract_status"
+    },
+    "contract_status_2": {
+      "index": 34,
+      "feature_type": "contract_status"
+    },
+    "contract_status_3": {
+      "index": 35,
+      "feature_type": "contract_status"
+    },
+    "urgency_0": {
+      "index": 36,
+      "feature_type": "urgency"
+    },
+    "urgency_1": {
+      "index": 37,
+      "feature_type": "urgency"
+    },
+    "urgency_2": {
+      "index": 38,
+      "feature_type": "urgency"
+    },
+    "urgency_3": {
+      "index": 39,
+      "feature_type": "urgency"
+    },
+    "budget_remaining_0": {
+      "index": 40,
+      "feature_type": "budget_remaining"
+    },
+    "budget_remaining_1": {
+      "index": 41,
+      "feature_type": "budget_remaining"
+    },
+    "budget_remaining_2": {
+      "index": 42,
+      "feature_type": "budget_remaining"
+    },
+    "budget_remaining_3": {
+      "index": 43,
+      "feature_type": "budget_remaining"
+    },
+    "budget_remaining_4": {
+      "index": 44,
+      "feature_type": "budget_remaining"
+    },
+    "budget_remaining_5": {
+      "index": 45,
+      "feature_type": "budget_remaining"
+    },
+    "budget_remaining_6": {
+      "index": 46,
+      "feature_type": "budget_remaining"
+    },
+    "budget_remaining_7": {
+      "index": 47,
+      "feature_type": "budget_remaining"
+    },
+    "prior_violations_0": {
+      "index": 48,
+      "feature_type": "prior_violations"
+    },
+    "prior_violations_1": {
+      "index": 49,
+      "feature_type": "prior_violations"
+    },
+    "prior_violations_2": {
+      "index": 50,
+      "feature_type": "prior_violations"
+    },
+    "prior_violations_3": {
+      "index": 51,
+      "feature_type": "prior_violations"
+    },
+    "sole_source_0": {
+      "index": 52,
+      "feature_type": "sole_source"
+    },
+    "sole_source_1": {
+      "index": 53,
+      "feature_type": "sole_source"
+    },
+    "sole_source_2": {
+      "index": 54,
+      "feature_type": "sole_source"
+    },
+    "sole_source_3": {
+      "index": 55,
+      "feature_type": "sole_source"
+    },
+    "historical_spend_0": {
+      "index": 56,
+      "feature_type": "historical_spend"
+    },
+    "historical_spend_1": {
+      "index": 57,
+      "feature_type": "historical_spend"
+    },
+    "historical_spend_2": {
+      "index": 58,
+      "feature_type": "historical_spend"
+    },
+    "historical_spend_3": {
+      "index": 59,
+      "feature_type": "historical_spend"
+    },
+    "historical_spend_4": {
+      "index": 60,
+      "feature_type": "historical_spend"
+    },
+    "historical_spend_5": {
+      "index": 61,
+      "feature_type": "historical_spend"
+    },
+    "historical_spend_6": {
+      "index": 62,
+      "feature_type": "historical_spend"
+    },
+    "historical_spend_7": {
+      "index": 63,
+      "feature_type": "historical_spend"
+    }
+  },
+  "feature_mapping": {
+    "amount": [
+      "amount_0",
+      "amount_1",
+      "amount_2",
+      "amount_3",
+      "amount_4",
+      "amount_5",
+      "amount_6",
+      "amount_7",
+      "amount_8",
+      "amount_9",
+      "amount_10",
+      "amount_11",
+      "amount_12",
+      "amount_13",
+      "amount_14",
+      "amount_15"
+    ],
+    "vendor_tier": [
+      "vendor_tier_0",
+      "vendor_tier_1",
+      "vendor_tier_2",
+      "vendor_tier_3",
+      "vendor_tier_4",
+      "vendor_tier_5",
+      "vendor_tier_6",
+      "vendor_tier_7"
+    ],
+    "category": [
+      "category_0",
+      "category_1",
+      "category_2",
+      "category_3",
+      "category_4",
+      "category_5",
+      "category_6",
+      "category_7"
+    ],
+    "contract_status": [
+      "contract_status_0",
+      "contract_status_1",
+      "contract_status_2",
+      "contract_status_3"
+    ],
+    "urgency": [
+      "urgency_0",
+      "urgency_1",
+      "urgency_2",
+      "urgency_3"
+    ],
+    "budget_remaining": [
+      "budget_remaining_0",
+      "budget_remaining_1",
+      "budget_remaining_2",
+      "budget_remaining_3",
+      "budget_remaining_4",
+      "budget_remaining_5",
+      "budget_remaining_6",
+      "budget_remaining_7"
+    ],
+    "prior_violations": [
+      "prior_violations_0",
+      "prior_violations_1",
+      "prior_violations_2",
+      "prior_violations_3"
+    ],
+    "sole_source": [
+      "sole_source_0",
+      "sole_source_1",
+      "sole_source_2",
+      "sole_source_3"
+    ],
+    "historical_spend": [
+      "historical_spend_0",
+      "historical_spend_1",
+      "historical_spend_2",
+      "historical_spend_3",
+      "historical_spend_4",
+      "historical_spend_5",
+      "historical_spend_6",
+      "historical_spend_7"
+    ]
+  },
+  "amount_boundaries": [
+    500,
+    1000,
+    2500,
+    5000,
+    7500,
+    10000,
+    15000,
+    25000,
+    50000,
+    75000,
+    100000,
+    150000,
+    250000,
+    500000,
+    1000000
+  ],
+  "budget_remaining_boundaries": [
+    5,
+    10,
+    20,
+    35,
+    50,
+    70,
+    90
+  ],
+  "historical_spend_boundaries": [
+    10000,
+    25000,
+    50000,
+    100000,
+    250000,
+    500000,
+    1000000
+  ],
+  "vendor_tier_names": [
+    "unrated",
+    "blacklisted",
+    "bronze",
+    "silver",
+    "gold",
+    "platinum",
+    "strategic",
+    "preferred_platinum"
+  ],
+  "category_names": [
+    "it_hardware",
+    "it_software",
+    "consulting",
+    "facilities",
+    "marketing",
+    "travel",
+    "office_supplies",
+    "other"
+  ],
+  "contract_status_names": [
+    "none",
+    "expired",
+    "active",
+    "preferred"
+  ],
+  "urgency_names": [
+    "low",
+    "medium",
+    "high",
+    "emergency"
+  ],
+  "sole_source_names": [
+    "competitive",
+    "limited",
+    "sole_source",
+    "emergency_sole"
+  ],
+  "violation_names": [
+    "0",
+    "1",
+    "2",
+    "3_plus"
+  ]
+}

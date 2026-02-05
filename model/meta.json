@@ -1,0 +1,51 @@
+{
+  "model_type": "procurement_policy_gate",
+  "input_size": 64,
+  "hidden_size": 32,
+  "output_size": 4,
+  "labels": [
+    "AUTO_APPROVE",
+    "NEEDS_MANAGER",
+    "NEEDS_VP",
+    "BLOCK"
+  ],
+  "training_accuracy": 91.56249761581421,
+  "validation_accuracy": 90.55,
+  "architecture": {
+    "type": "MLP",
+    "layers": [
+      {
+        "type": "Linear",
+        "in_features": 64,
+        "out_features": 32
+      },
+      {
+        "type": "ReLU"
+      },
+      {
+        "type": "Linear",
+        "in_features": 32,
+        "out_features": 16
+      },
+      {
+        "type": "ReLU"
+      },
+      {
+        "type": "Linear",
+        "in_features": 16,
+        "out_features": 4
+      }
+    ]
+  },
+  "features": {
+    "amount": 16,
+    "vendor_tier": 8,
+    "category": 8,
+    "contract_status": 4,
+    "urgency": 4,
+    "budget_remaining": 8,
+    "prior_violations": 4,
+    "sole_source": 4,
+    "historical_spend": 8
+  }
+}
