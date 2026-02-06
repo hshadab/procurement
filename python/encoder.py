@@ -18,7 +18,6 @@ The vector layout matches the model trained in model/gen.py:
 import json
 import logging
 from dataclasses import dataclass
-from typing import List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -29,37 +28,68 @@ SCALE = 128  # Must match Jolt Atlas SCALE_MULTIPLIER (2^7)
 # Bucket boundaries — hardcoded defaults (overridden by vocab.json if present)
 # ---------------------------------------------------------------------------
 _DEFAULT_AMOUNT_BOUNDARIES = [
-    500, 1000, 2500, 5000, 7500, 10000, 15000, 25000,
-    50000, 75000, 100000, 150000, 250000, 500000, 1000000,
+    500,
+    1000,
+    2500,
+    5000,
+    7500,
+    10000,
+    15000,
+    25000,
+    50000,
+    75000,
+    100000,
+    150000,
+    250000,
+    500000,
+    1000000,
 ]
 
 _DEFAULT_BUDGET_REMAINING_BOUNDARIES = [5, 10, 20, 35, 50, 70, 90]
 
 _DEFAULT_HISTORICAL_SPEND_BOUNDARIES = [
-    10000, 25000, 50000, 100000, 250000, 500000, 1000000,
+    10000,
+    25000,
+    50000,
+    100000,
+    250000,
+    500000,
+    1000000,
 ]
 
 # Default feature layout: (name, num_buckets, start_index)
 _DEFAULT_FEATURE_SPEC = [
-    ("amount",           16,  0),
-    ("vendor_tier",       8, 16),
-    ("category",          8, 24),
-    ("contract_status",   4, 32),
-    ("urgency",           4, 36),
-    ("budget_remaining",  8, 40),
-    ("prior_violations",  4, 48),
-    ("sole_source",       4, 52),
-    ("historical_spend",  8, 56),
+    ("amount", 16, 0),
+    ("vendor_tier", 8, 16),
+    ("category", 8, 24),
+    ("contract_status", 4, 32),
+    ("urgency", 4, 36),
+    ("budget_remaining", 8, 40),
+    ("prior_violations", 4, 48),
+    ("sole_source", 4, 52),
+    ("historical_spend", 8, 56),
 ]
 
 # Default categorical name → index maps
 _DEFAULT_CATEGORY_NAMES = [
-    "it_hardware", "it_software", "consulting", "facilities",
-    "marketing", "travel", "office_supplies", "other",
+    "it_hardware",
+    "it_software",
+    "consulting",
+    "facilities",
+    "marketing",
+    "travel",
+    "office_supplies",
+    "other",
 ]
 _DEFAULT_VENDOR_TIER_NAMES = [
-    "unrated", "blacklisted", "bronze", "silver",
-    "gold", "platinum", "strategic", "preferred_platinum",
+    "unrated",
+    "blacklisted",
+    "bronze",
+    "silver",
+    "gold",
+    "platinum",
+    "strategic",
+    "preferred_platinum",
 ]
 _DEFAULT_CONTRACT_STATUS_NAMES = ["none", "expired", "active", "preferred"]
 _DEFAULT_URGENCY_NAMES = ["low", "medium", "high", "emergency"]
@@ -74,6 +104,7 @@ def _names_to_map(names: list) -> dict:
 def _load_vocab():
     """Load definitions from vocab.json, falling back to hardcoded defaults."""
     from python.config import VOCAB_PATH
+
     try:
         with open(VOCAB_PATH) as f:
             vocab = json.load(f)
@@ -131,24 +162,27 @@ def _load_vocab():
 
 # Violation count → index
 VIOLATION_MAP = {
-    0: 0, 1: 1, 2: 2,  # 3+ is capped at index 3
+    0: 0,
+    1: 1,
+    2: 2,  # 3+ is capped at index 3
 }
 
 
 @dataclass
 class QuoteData:
     """Structured procurement quote data."""
+
     vendor_name: str
-    amount: float                     # Dollar amount
-    category: str                     # One of CATEGORY_MAP keys
-    vendor_tier: str                  # One of VENDOR_TIER_MAP keys
-    contract_status: str              # One of CONTRACT_STATUS_MAP keys
-    urgency: str                      # One of URGENCY_MAP keys
-    budget_remaining_pct: float       # 0-100
-    prior_violations: int             # 0, 1, 2, or 3+
-    sole_source: str                  # One of SOLE_SOURCE_MAP keys
-    historical_spend_ytd: float       # Dollar amount YTD with this vendor
-    description: Optional[str] = None
+    amount: float  # Dollar amount
+    category: str  # One of CATEGORY_MAP keys
+    vendor_tier: str  # One of VENDOR_TIER_MAP keys
+    contract_status: str  # One of CONTRACT_STATUS_MAP keys
+    urgency: str  # One of URGENCY_MAP keys
+    budget_remaining_pct: float  # 0-100
+    prior_violations: int  # 0, 1, 2, or 3+
+    sole_source: str  # One of SOLE_SOURCE_MAP keys
+    historical_spend_ytd: float  # Dollar amount YTD with this vendor
+    description: str | None = None
 
 
 def _map_lookup(mapping: dict, key, default, field_name: str):
@@ -159,7 +193,7 @@ def _map_lookup(mapping: dict, key, default, field_name: str):
     return default
 
 
-def _bucket(value: float, boundaries: List[float]) -> int:
+def _bucket(value: float, boundaries: list[float]) -> int:
     """Return the bucket index for a continuous value."""
     for i, b in enumerate(boundaries):
         if value < b:
@@ -167,7 +201,7 @@ def _bucket(value: float, boundaries: List[float]) -> int:
     return len(boundaries)
 
 
-def encode(quote: QuoteData) -> List[int]:
+def encode(quote: QuoteData) -> list[int]:
     """
     Encode a QuoteData into a 64-element integer vector.
 
@@ -230,14 +264,15 @@ def encode_to_json(quote: QuoteData) -> str:
 def describe_encoding(quote: QuoteData) -> str:
     """Return a human-readable description of the encoding."""
     vec = encode(quote)
-    lines = [f"Vendor: {quote.vendor_name}",
-             f"Amount: ${quote.amount:,.2f}"]
+    lines = [f"Vendor: {quote.vendor_name}", f"Amount: ${quote.amount:,.2f}"]
     for name, buckets, start in FEATURE_SPEC:
         active = None
         for i in range(buckets):
             if vec[start + i] == SCALE:
                 active = i
                 break
-        lines.append(f"  {name}: bucket {active}/{buckets-1}  (indices {start}-{start+buckets-1})")
+        lines.append(
+            f"  {name}: bucket {active}/{buckets - 1}  (indices {start}-{start + buckets - 1})"
+        )
     lines.append(f"Vector (64-dim): {vec}")
     return "\n".join(lines)

@@ -6,7 +6,6 @@ Paths, ServiceNow credentials, and Jolt Atlas settings.
 
 import logging
 import os
-from typing import List, Optional
 
 _logger = logging.getLogger(__name__)
 
@@ -99,9 +98,9 @@ DECISION_DESCRIPTION = {
 # Environment validation
 # ---------------------------------------------------------------------------
 def validate_required_env(
-    required: Optional[List[str]] = None,
+    required: list[str] | None = None,
     raise_on_missing: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Validate that required environment variables are set.
 
     Args:

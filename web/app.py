@@ -20,17 +20,18 @@ import json
 import logging
 import os
 import sys
-from typing import Any, Generator
+from collections.abc import Generator
+from typing import Any
 
 # Ensure the project root is on sys.path so `python.*` imports resolve.
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from flask import Flask, Response, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request  # noqa: E402
 
-from python.pipeline import list_scenario_options, run_pipeline, run_all_scenarios
-from python.config import ONNX_MODEL_PATH, DB_PATH
+from python.config import DB_PATH, ONNX_MODEL_PATH  # noqa: E402
+from python.pipeline import list_scenario_options, run_all_scenarios, run_pipeline  # noqa: E402
 
 app = Flask(
     __name__,

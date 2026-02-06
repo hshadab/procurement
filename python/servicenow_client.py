@@ -10,22 +10,27 @@ import json
 import logging
 import os
 import time
-from typing import Callable, Optional, TypeVar
+from collections.abc import Callable
+from typing import TypeVar
 
 logger = logging.getLogger(__name__)
 
 try:
     import requests
+
     REQUESTS_AVAILABLE = True
 except ImportError:
     REQUESTS_AVAILABLE = False
 
-from python.config import (
-    SNOW_INSTANCE, SNOW_USER, SNOW_PASSWORD, SNOW_TABLE,
-    DECISION_TO_APPROVAL, DECISION_DESCRIPTION,
+from python.config import (  # noqa: E402
+    DECISION_DESCRIPTION,
+    DECISION_TO_APPROVAL,
+    SNOW_INSTANCE,
+    SNOW_PASSWORD,
+    SNOW_TABLE,
+    SNOW_USER,
 )
-from python.encoder import QuoteData
-
+from python.encoder import QuoteData  # noqa: E402
 
 T = TypeVar("T")
 
@@ -35,8 +40,9 @@ def retry_with_backoff(
     base_delay: float = 1.0,
     max_delay: float = 30.0,
     exponential_base: float = 2.0,
-    retryable_exceptions: tuple = (requests.exceptions.ConnectionError,
-                                   requests.exceptions.Timeout) if REQUESTS_AVAILABLE else (),
+    retryable_exceptions: tuple = (requests.exceptions.ConnectionError, requests.exceptions.Timeout)
+    if REQUESTS_AVAILABLE
+    else (),
 ) -> Callable[[Callable[..., T]], Callable[..., T]]:
     """Decorator that retries a function with exponential backoff.
 
@@ -50,6 +56,7 @@ def retry_with_backoff(
     Returns:
         Decorated function with retry logic.
     """
+
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
         @functools.wraps(func)
         def wrapper(*args, **kwargs) -> T:
@@ -60,19 +67,23 @@ def retry_with_backoff(
                 except retryable_exceptions as e:
                     last_exception = e
                     if attempt < max_retries:
-                        delay = min(base_delay * (exponential_base ** attempt), max_delay)
+                        delay = min(base_delay * (exponential_base**attempt), max_delay)
                         logger.warning(
                             "Attempt %d/%d failed: %s. Retrying in %.1fs...",
-                            attempt + 1, max_retries + 1, str(e), delay
+                            attempt + 1,
+                            max_retries + 1,
+                            str(e),
+                            delay,
                         )
                         time.sleep(delay)
                     else:
                         logger.error(
-                            "All %d attempts failed. Last error: %s",
-                            max_retries + 1, str(e)
+                            "All %d attempts failed. Last error: %s", max_retries + 1, str(e)
                         )
             raise last_exception  # type: ignore
+
         return wrapper
+
     return decorator
 
 
@@ -81,9 +92,9 @@ class ServiceNowClient:
 
     REQUEST_TIMEOUT = 30
 
-    def __init__(self, instance: Optional[str] = None,
-                 user: Optional[str] = None,
-                 password: Optional[str] = None):
+    def __init__(
+        self, instance: str | None = None, user: str | None = None, password: str | None = None
+    ):
         if not REQUESTS_AVAILABLE:
             raise RuntimeError("requests library not installed — run: pip install requests")
         resolved_instance = instance or SNOW_INSTANCE
@@ -112,8 +123,7 @@ class ServiceNowClient:
         """
         url = f"{self.instance}/api/now/table/sys_user?sysparm_limit=1"
         try:
-            resp = requests.get(url, auth=self.auth, headers=self.headers,
-                                timeout=15)
+            resp = requests.get(url, auth=self.auth, headers=self.headers, timeout=15)
             resp.raise_for_status()
             result = resp.json().get("result", [])
             user_name = result[0].get("user_name", "unknown") if result else "unknown"
@@ -125,7 +135,10 @@ class ServiceNowClient:
         except requests.exceptions.HTTPError as e:
             status = e.response.status_code if e.response else "N/A"
             if status == 401:
-                return {"success": False, "error": "Authentication failed (401) — check username/password"}
+                return {
+                    "success": False,
+                    "error": "Authentication failed (401) — check username/password",
+                }
             return {"success": False, "error": f"HTTP {status}: {e}"}
         except Exception as e:
             return {"success": False, "error": str(e)}
@@ -134,8 +147,14 @@ class ServiceNowClient:
     # Create procurement request
     # ------------------------------------------------------------------
     @retry_with_backoff(max_retries=3, base_delay=1.0)
-    def create_request(self, quote: QuoteData, decision: str, confidence: float,
-                       model_hash: str, proof_file: Optional[str] = None) -> dict:
+    def create_request(
+        self,
+        quote: QuoteData,
+        decision: str,
+        confidence: float,
+        model_hash: str,
+        proof_file: str | None = None,
+    ) -> dict:
         """
         Create an sc_req_item record in ServiceNow.
 
@@ -146,10 +165,7 @@ class ServiceNowClient:
         approval = DECISION_TO_APPROVAL.get(decision, "not_requested")
         desc = DECISION_DESCRIPTION.get(decision, decision)
 
-        short_desc = (
-            f"Procurement: {quote.vendor_name} — "
-            f"${quote.amount:,.2f} ({quote.category})"
-        )
+        short_desc = f"Procurement: {quote.vendor_name} — ${quote.amount:,.2f} ({quote.category})"
 
         work_notes = (
             f"[zkML Policy Gate]\n"
@@ -178,21 +194,29 @@ class ServiceNowClient:
         }
 
         url = f"{self.instance}/api/now/table/{SNOW_TABLE}"
-        resp = requests.post(url, auth=self.auth, headers=self.headers,
-                             data=json.dumps(payload),
-                             timeout=self.REQUEST_TIMEOUT)
+        resp = requests.post(
+            url,
+            auth=self.auth,
+            headers=self.headers,
+            data=json.dumps(payload),
+            timeout=self.REQUEST_TIMEOUT,
+        )
         resp.raise_for_status()
         result = resp.json().get("result", {})
-        logger.info("  ServiceNow record created: %s (sys_id=%s)",
-                     result.get('number', 'N/A'), result.get('sys_id', 'N/A'))
+        logger.info(
+            "  ServiceNow record created: %s (sys_id=%s)",
+            result.get("number", "N/A"),
+            result.get("sys_id", "N/A"),
+        )
         return result
 
     # ------------------------------------------------------------------
     # Attach proof file
     # ------------------------------------------------------------------
     @retry_with_backoff(max_retries=3, base_delay=1.0)
-    def attach_file(self, sys_id: str, file_path: str,
-                    content_type: str = "application/json") -> dict:
+    def attach_file(
+        self, sys_id: str, file_path: str, content_type: str = "application/json"
+    ) -> dict:
         """
         Attach a file (proof JSON) to an existing sc_req_item record.
 
@@ -212,22 +236,29 @@ class ServiceNowClient:
             "Accept": "application/json",
         }
         with open(file_path, "rb") as f:
-            resp = requests.post(url, auth=self.auth, headers=headers, data=f,
-                                 timeout=self.REQUEST_TIMEOUT)
+            resp = requests.post(
+                url, auth=self.auth, headers=headers, data=f, timeout=self.REQUEST_TIMEOUT
+            )
         resp.raise_for_status()
         result = resp.json().get("result", {})
-        logger.info("  Proof attached: %s (attachment sys_id=%s)",
-                     filename, result.get('sys_id', 'N/A'))
+        logger.info(
+            "  Proof attached: %s (attachment sys_id=%s)", filename, result.get("sys_id", "N/A")
+        )
         return result
 
     # ------------------------------------------------------------------
     # Convenience: create + attach in one call
     # ------------------------------------------------------------------
-    def create_and_attach(self, quote: QuoteData, decision: str, confidence: float,
-                          model_hash: str, proof_file: Optional[str] = None) -> dict:
+    def create_and_attach(
+        self,
+        quote: QuoteData,
+        decision: str,
+        confidence: float,
+        model_hash: str,
+        proof_file: str | None = None,
+    ) -> dict:
         """Create the request record and optionally attach the proof file."""
-        record = self.create_request(quote, decision, confidence,
-                                     model_hash, proof_file)
+        record = self.create_request(quote, decision, confidence, model_hash, proof_file)
         if proof_file and os.path.isfile(proof_file):
             self.attach_file(record["sys_id"], proof_file)
         return record

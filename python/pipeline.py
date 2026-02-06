@@ -27,20 +27,22 @@ Example:
     ...
 """
 
-import json
 import os
-import time
 
 from python.config import (
-    ONNX_MODEL_PATH, DB_PATH, DECISION_DESCRIPTION,
+    DB_PATH,
+    DECISION_DESCRIPTION,
 )
-from python.encoder import encode_to_json, QuoteData
-from python.quote_extractor import get_scenario, SCENARIOS, SCENARIO_EXPECTED_DECISIONS
 from python.db import (
-    init_db, lookup_vendor, lookup_department_budget,
-    deduct_budget, add_vendor_spend,
+    add_vendor_spend,
+    deduct_budget,
+    init_db,
+    lookup_department_budget,
+    lookup_vendor,
 )
+from python.encoder import QuoteData, encode_to_json
 from python.orchestrator import run_jolt_atlas
+from python.quote_extractor import SCENARIO_EXPECTED_DECISIONS, SCENARIOS, get_scenario
 
 # ---------------------------------------------------------------------------
 # Module-level narrative constants (Item 9)
@@ -102,20 +104,23 @@ def list_scenario_options() -> list[dict]:
     """
     out = []
     for i, s in enumerate(SCENARIOS):
-        out.append({
-            "index": i,
-            "label": f"{s.vendor_name} \u2014 ${s.amount:,.0f}",
-            "vendor": s.vendor_name,
-            "amount": s.amount,
-            "category": s.category,
-            "expected": SCENARIO_EXPECTED_DECISIONS[i],
-        })
+        out.append(
+            {
+                "index": i,
+                "label": f"{s.vendor_name} \u2014 ${s.amount:,.0f}",
+                "vendor": s.vendor_name,
+                "amount": s.amount,
+                "category": s.category,
+                "expected": SCENARIO_EXPECTED_DECISIONS[i],
+            }
+        )
     return out
 
 
 # ---------------------------------------------------------------------------
 # Step helper functions (Item 10)
 # ---------------------------------------------------------------------------
+
 
 def _step_quote(quote: QuoteData) -> dict:
     """Step 1: Vendor Quote Received."""
@@ -213,20 +218,20 @@ def _step_enrich(quote: QuoteData):
         "to build a complete risk picture:\n",
     ]
     if vendor_rec:
-        tier = vendor_rec['vendor_tier']
+        tier = vendor_rec["vendor_tier"]
         tier_meaning = {
             "gold": "trusted, long-standing relationship",
             "silver": "established vendor, standard terms",
             "bronze": "newer relationship, limited history",
             "unrated": "no prior relationship on file",
         }.get(tier, tier)
-        contract = vendor_rec['contract_status']
+        contract = vendor_rec["contract_status"]
         contract_meaning = {
             "preferred": "active preferred-vendor agreement",
             "active": "current contract in place",
             "none": "no contract on file",
         }.get(contract, contract)
-        violations = vendor_rec['prior_violations']
+        violations = vendor_rec["prior_violations"]
         enrich_lines.append(f"  Vendor tier:    {tier} \u2014 {tier_meaning}")
         enrich_lines.append(f"  Contract:       {contract} \u2014 {contract_meaning}")
         enrich_lines.append(
@@ -236,7 +241,9 @@ def _step_enrich(quote: QuoteData):
             f"  YTD spend:      ${vendor_rec['historical_spend_ytd']:,.0f} already spent with this vendor"
         )
     else:
-        enrich_lines.append("  Vendor not found in master data \u2014 treated as unrated, no contract")
+        enrich_lines.append(
+            "  Vendor not found in master data \u2014 treated as unrated, no contract"
+        )
     if dept_rec:
         enrich_lines.append(
             f"  Dept. budget:   {dept_rec['budget_remaining_pct']:.1f}% remaining "
@@ -394,24 +401,28 @@ def _step_prove(proof_file, prove: bool) -> dict:
         }
 
 
-def _step_snow(snow: bool, quote: QuoteData, decision: str, confidence: float,
-               model_hash: str, proof_file) -> dict:
+def _step_snow(
+    snow: bool, quote: QuoteData, decision: str, confidence: float, model_hash: str, proof_file
+) -> dict:
     """Step 6: ServiceNow delivery."""
     from python.config import DECISION_TO_APPROVAL
+
     approval = DECISION_TO_APPROVAL.get(decision, "requested")
     if snow:
         try:
             from python.servicenow_client import ServiceNowClient
+
             client = ServiceNowClient()
             record = client.create_and_attach(
-                quote, decision, confidence, model_hash, proof_file,
+                quote,
+                decision,
+                confidence,
+                model_hash,
+                proof_file,
             )
             record_number = record.get("number", "N/A")
             sys_id = record.get("sys_id", "")
-            record_url = (
-                f"{client.instance}/nav_to.do?"
-                f"uri=sc_req_item.do?sys_id={sys_id}"
-            )
+            record_url = f"{client.instance}/nav_to.do?uri=sc_req_item.do?sys_id={sys_id}"
             return {
                 "step": "snow",
                 "title": "ServiceNow Record Created",
@@ -445,6 +456,7 @@ def _step_snow(snow: bool, quote: QuoteData, decision: str, confidence: float,
             }
         except Exception as exc:
             from python.config import SNOW_INSTANCE
+
             instance_display = SNOW_INSTANCE or "not configured"
             return {
                 "step": "snow",
@@ -507,8 +519,8 @@ def _step_snow(snow: bool, quote: QuoteData, decision: str, confidence: float,
 # Main pipeline
 # ---------------------------------------------------------------------------
 
-def run_pipeline(scenario_idx: int = 0, prove: bool = False,
-                 snow: bool = False):
+
+def run_pipeline(scenario_idx: int = 0, prove: bool = False, snow: bool = False):
     """Generator that yields step-event dicts for each stage of the pipeline.
 
     This is the core pipeline function that processes a single procurement
@@ -542,6 +554,7 @@ def run_pipeline(scenario_idx: int = 0, prove: bool = False,
     """
 
     from python.config import validate_paths
+
     validate_paths()
 
     # The DB is intentionally re-initialised on every pipeline run so that

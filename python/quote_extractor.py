@@ -10,15 +10,14 @@ hardcoded defaults if the file is not found.
 
 import json
 import logging
-from typing import List, Optional
 
-from python.encoder import QuoteData
 from python.config import SCENARIOS_PATH
+from python.encoder import QuoteData
 
 logger = logging.getLogger(__name__)
 
 
-def _load_scenarios_from_json() -> tuple[List[QuoteData], List[str]] | None:
+def _load_scenarios_from_json() -> tuple[list[QuoteData], list[str]] | None:
     """Load scenarios from JSON config file.
 
     Returns:
@@ -32,19 +31,21 @@ def _load_scenarios_from_json() -> tuple[List[QuoteData], List[str]] | None:
         expected = []
 
         for item in data.get("scenarios", []):
-            scenarios.append(QuoteData(
-                vendor_name=item["vendor_name"],
-                amount=float(item["amount"]),
-                category=item["category"],
-                vendor_tier=item["vendor_tier"],
-                contract_status=item["contract_status"],
-                urgency=item["urgency"],
-                budget_remaining_pct=float(item["budget_remaining_pct"]),
-                prior_violations=int(item["prior_violations"]),
-                sole_source=item["sole_source"],
-                historical_spend_ytd=float(item["historical_spend_ytd"]),
-                description=item.get("description"),
-            ))
+            scenarios.append(
+                QuoteData(
+                    vendor_name=item["vendor_name"],
+                    amount=float(item["amount"]),
+                    category=item["category"],
+                    vendor_tier=item["vendor_tier"],
+                    contract_status=item["contract_status"],
+                    urgency=item["urgency"],
+                    budget_remaining_pct=float(item["budget_remaining_pct"]),
+                    prior_violations=int(item["prior_violations"]),
+                    sole_source=item["sole_source"],
+                    historical_spend_ytd=float(item["historical_spend_ytd"]),
+                    description=item.get("description"),
+                )
+            )
             expected.append(item["expected_decision"])
 
         logger.debug("Loaded %d scenarios from %s", len(scenarios), SCENARIOS_PATH)
@@ -75,7 +76,6 @@ _DEFAULT_SCENARIOS = [
         historical_spend_ytd=38000.00,
         description="Annual Jira Cloud renewal — 25 seats",
     ),
-
     # Scenario 1: Large consulting, unknown vendor, sole source, low budget
     # Expected: BLOCK
     QuoteData(
@@ -91,7 +91,6 @@ _DEFAULT_SCENARIOS = [
         historical_spend_ytd=0.00,
         description="Emergency IT transformation advisory — 6 month engagement",
     ),
-
     # Scenario 2: Medium IT hardware, silver vendor, no contract
     # Expected: NEEDS_MANAGER
     QuoteData(
@@ -107,7 +106,6 @@ _DEFAULT_SCENARIOS = [
         historical_spend_ytd=120000.00,
         description="Rack servers for ML training cluster — 4x Dell PowerEdge R760",
     ),
-
     # Scenario 3: Large marketing spend, bronze vendor, high urgency
     # Expected: NEEDS_VP
     QuoteData(
@@ -136,9 +134,9 @@ else:
     SCENARIO_EXPECTED_DECISIONS = _DEFAULT_EXPECTED_DECISIONS
 
 
-def build_quote_from_parts(pdf_data: dict, vendor_record: dict,
-                           dept_record: dict,
-                           urgency_override: Optional[str] = None) -> QuoteData:
+def build_quote_from_parts(
+    pdf_data: dict, vendor_record: dict, dept_record: dict, urgency_override: str | None = None
+) -> QuoteData:
     """
     Merge Claude-extracted fields with DB-looked-up fields into a QuoteData.
 
@@ -181,7 +179,7 @@ def build_quote_from_parts(pdf_data: dict, vendor_record: dict,
 def get_scenario(index: int) -> QuoteData:
     """Return a demo scenario by index (0-3)."""
     if index < 0 or index >= len(SCENARIOS):
-        raise ValueError(f"Scenario index must be 0-{len(SCENARIOS)-1}, got {index}")
+        raise ValueError(f"Scenario index must be 0-{len(SCENARIOS) - 1}, got {index}")
     return SCENARIOS[index]
 
 

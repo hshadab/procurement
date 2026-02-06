@@ -8,7 +8,7 @@ fields via Claude claude-sonnet-4-20250514.
 import json
 import os
 import re
-from typing import Any, Optional
+from typing import Any
 
 # Maximum file size for quote files (10 MB)
 MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
@@ -20,8 +20,14 @@ ALLOWED_EXTENSIONS = {".txt", ".pdf", ".doc", ".docx", ".rtf"}
 MAX_STRING_LENGTH = 1000
 
 VALID_CATEGORIES = [
-    "it_hardware", "it_software", "consulting", "facilities",
-    "marketing", "travel", "office_supplies", "other",
+    "it_hardware",
+    "it_software",
+    "consulting",
+    "facilities",
+    "marketing",
+    "travel",
+    "office_supplies",
+    "other",
 ]
 
 SYSTEM_PROMPT = """\
@@ -69,16 +75,15 @@ def _validate_file_path(file_path: str) -> None:
     _, ext = os.path.splitext(file_path)
     if ext.lower() not in ALLOWED_EXTENSIONS:
         raise ValueError(
-            f"Unsupported file type: {ext}. "
-            f"Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}"
+            f"Unsupported file type: {ext}. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}"
         )
 
     # Check file size
     file_size = os.path.getsize(file_path)
     if file_size > MAX_FILE_SIZE_BYTES:
         raise ValueError(
-            f"File too large: {file_size / (1024*1024):.1f} MB. "
-            f"Maximum: {MAX_FILE_SIZE_BYTES / (1024*1024):.0f} MB"
+            f"File too large: {file_size / (1024 * 1024):.1f} MB. "
+            f"Maximum: {MAX_FILE_SIZE_BYTES / (1024 * 1024):.0f} MB"
         )
 
     if file_size == 0:
@@ -102,7 +107,7 @@ def _sanitize_string(value: Any, max_length: int = MAX_STRING_LENGTH) -> str:
     s = str(value)
 
     # Remove null bytes and control characters (except newlines)
-    s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', s)
+    s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", s)
 
     # Truncate to max length
     if len(s) > max_length:
@@ -131,7 +136,7 @@ def _sanitize_number(value: Any, min_val: float = 0.0, max_val: float = 1e12) ->
     try:
         num = float(value)
     except (TypeError, ValueError):
-        raise ValueError(f"Invalid number: {value}")
+        raise ValueError(f"Invalid number: {value}") from None
 
     if num < min_val or num > max_val:
         raise ValueError(f"Number out of range: {num} (allowed: {min_val} to {max_val})")
@@ -165,12 +170,14 @@ def _sanitize_extracted_data(data: dict) -> dict:
         sanitized_items = []
         for item in line_items[:50]:  # Limit to 50 line items
             if isinstance(item, dict):
-                sanitized_items.append({
-                    "description": _sanitize_string(item.get("description"), max_length=200),
-                    "quantity": int(_sanitize_number(item.get("quantity", 1), 0, 1e6)),
-                    "unit_price": _sanitize_number(item.get("unit_price", 0), 0, 1e9),
-                    "total": _sanitize_number(item.get("total", 0), 0, 1e9),
-                })
+                sanitized_items.append(
+                    {
+                        "description": _sanitize_string(item.get("description"), max_length=200),
+                        "quantity": int(_sanitize_number(item.get("quantity", 1), 0, 1e6)),
+                        "unit_price": _sanitize_number(item.get("unit_price", 0), 0, 1e9),
+                        "total": _sanitize_number(item.get("total", 0), 0, 1e9),
+                    }
+                )
         sanitized["line_items"] = sanitized_items
     else:
         sanitized["line_items"] = []
@@ -178,7 +185,7 @@ def _sanitize_extracted_data(data: dict) -> dict:
     return sanitized
 
 
-def parse_quote(file_path: str, api_key: Optional[str] = None) -> dict:
+def parse_quote(file_path: str, api_key: str | None = None) -> dict:
     """
     Parse a vendor quote file using Claude API.
 
@@ -201,18 +208,14 @@ def parse_quote(file_path: str, api_key: Optional[str] = None) -> dict:
     try:
         import anthropic
     except ImportError:
-        raise RuntimeError(
-            "anthropic library not installed — run: pip install anthropic"
-        )
+        raise RuntimeError("anthropic library not installed — run: pip install anthropic") from None
 
     api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
-        raise RuntimeError(
-            "ANTHROPIC_API_KEY not set. Export it or pass api_key argument."
-        )
+        raise RuntimeError("ANTHROPIC_API_KEY not set. Export it or pass api_key argument.")
 
     # Read quote content
-    with open(file_path, "r") as f:
+    with open(file_path) as f:
         content = f.read()
 
     if not content.strip():
@@ -221,12 +224,16 @@ def parse_quote(file_path: str, api_key: Optional[str] = None) -> dict:
     client = anthropic.Anthropic(api_key=api_key)
 
     from python.config import ANTHROPIC_MODEL
+
     response = client.messages.create(
         model=ANTHROPIC_MODEL,
         max_tokens=1024,
         system=SYSTEM_PROMPT,
         messages=[
-            {"role": "user", "content": f"Extract procurement data from this vendor quote:\n\n{content}"}
+            {
+                "role": "user",
+                "content": f"Extract procurement data from this vendor quote:\n\n{content}",
+            }
         ],
     )
 
@@ -242,13 +249,13 @@ def parse_quote(file_path: str, api_key: Optional[str] = None) -> dict:
     if raw_text.startswith("```"):
         # Strip markdown code fences
         lines = raw_text.split("\n")
-        lines = [l for l in lines if not l.startswith("```")]
+        lines = [line for line in lines if not line.startswith("```")]
         raw_text = "\n".join(lines)
 
     try:
         data = json.loads(raw_text)
     except json.JSONDecodeError as e:
-        raise RuntimeError(f"Failed to parse Claude response as JSON: {e}\nRaw: {raw_text}")
+        raise RuntimeError(f"Failed to parse Claude response as JSON: {e}\nRaw: {raw_text}") from e
 
     # Sanitize and validate
     data = _sanitize_extracted_data(data)

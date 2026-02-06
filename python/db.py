@@ -8,8 +8,8 @@ Claude-extracted quote fields with internal lookup data.
 import datetime
 import logging
 import sqlite3
+from collections.abc import Generator
 from contextlib import contextmanager
-from typing import Generator, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +39,7 @@ def db_connection(db_path: str) -> Generator[sqlite3.Connection, None, None]:
         yield conn
     finally:
         conn.close()
+
 
 _FISCAL_YEAR = datetime.date.today().year
 
@@ -72,38 +73,67 @@ CREATE TABLE vendors (
 # Seed data
 # ---------------------------------------------------------------------------
 _DEPT_SEED = [
-    ("engineering",  "Engineering",        _FISCAL_YEAR, 2_000_000.0,   850_000.0),
-    ("marketing",    "Marketing",          _FISCAL_YEAR, 1_500_000.0,   675_000.0),
-    ("facilities",   "Facilities",         _FISCAL_YEAR,   800_000.0,   240_000.0),
-    ("it_ops",       "IT Operations",      _FISCAL_YEAR, 3_000_000.0, 1_200_000.0),
-    ("consulting",   "Consulting",         _FISCAL_YEAR, 1_000_000.0,   970_000.0),
-    ("hr",           "Human Resources",    _FISCAL_YEAR,   500_000.0,   100_000.0),
+    ("engineering", "Engineering", _FISCAL_YEAR, 2_000_000.0, 850_000.0),
+    ("marketing", "Marketing", _FISCAL_YEAR, 1_500_000.0, 675_000.0),
+    ("facilities", "Facilities", _FISCAL_YEAR, 800_000.0, 240_000.0),
+    ("it_ops", "IT Operations", _FISCAL_YEAR, 3_000_000.0, 1_200_000.0),
+    ("consulting", "Consulting", _FISCAL_YEAR, 1_000_000.0, 970_000.0),
+    ("hr", "Human Resources", _FISCAL_YEAR, 500_000.0, 100_000.0),
 ]
 
 _VENDOR_SEED = [
     # (name, aliases, tier, contract, violations, ytd_spend, sole_source, dept)
-    ("Atlassian Pty Ltd",      "atlassian,jira,confluence",
-     "gold",      "preferred", 0,   38_000.0, "competitive",     "engineering"),
-    ("Shadowy Consulting LLC", "shadowy",
-     "unrated",   "none",      3,        0.0, "emergency_sole",  "consulting"),
-    ("Acme Corp",              "acme",
-     "silver",    "none",      0,  120_000.0, "limited",         "it_ops"),
-    ("BigBrand Agency",        "bigbrand,big brand",
-     "bronze",    "active",    1,   95_000.0, "sole_source",     "marketing"),
-    ("Dell Technologies",      "dell",
-     "platinum",  "preferred", 0,  450_000.0, "competitive",     "it_ops"),
-    ("AWS",                    "amazon web services,aws",
-     "strategic", "preferred", 0,  800_000.0, "competitive",     "engineering"),
-    ("Deloitte",               "deloitte consulting",
-     "gold",      "active",    0,  200_000.0, "limited",         "consulting"),
-    ("Staples",                "staples inc",
-     "silver",    "active",    0,   15_000.0, "competitive",     "facilities"),
+    (
+        "Atlassian Pty Ltd",
+        "atlassian,jira,confluence",
+        "gold",
+        "preferred",
+        0,
+        38_000.0,
+        "competitive",
+        "engineering",
+    ),
+    (
+        "Shadowy Consulting LLC",
+        "shadowy",
+        "unrated",
+        "none",
+        3,
+        0.0,
+        "emergency_sole",
+        "consulting",
+    ),
+    ("Acme Corp", "acme", "silver", "none", 0, 120_000.0, "limited", "it_ops"),
+    (
+        "BigBrand Agency",
+        "bigbrand,big brand",
+        "bronze",
+        "active",
+        1,
+        95_000.0,
+        "sole_source",
+        "marketing",
+    ),
+    ("Dell Technologies", "dell", "platinum", "preferred", 0, 450_000.0, "competitive", "it_ops"),
+    (
+        "AWS",
+        "amazon web services,aws",
+        "strategic",
+        "preferred",
+        0,
+        800_000.0,
+        "competitive",
+        "engineering",
+    ),
+    ("Deloitte", "deloitte consulting", "gold", "active", 0, 200_000.0, "limited", "consulting"),
+    ("Staples", "staples inc", "silver", "active", 0, 15_000.0, "competitive", "facilities"),
 ]
 
 
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
+
 
 def init_db(db_path: str) -> None:
     """Create tables and insert seed data.  Idempotent: drops tables first."""
@@ -133,7 +163,7 @@ def init_db(db_path: str) -> None:
     logger.info("  %d departments, %d vendors seeded.", len(_DEPT_SEED), len(_VENDOR_SEED))
 
 
-def lookup_vendor(db_path: str, name: str) -> Optional[dict]:
+def lookup_vendor(db_path: str, name: str) -> dict | None:
     """
     Look up a vendor by name.
 
@@ -173,7 +203,7 @@ def lookup_vendor(db_path: str, name: str) -> Optional[dict]:
         conn.close()
 
 
-def lookup_department_budget(db_path: str, dept_id: str) -> Optional[dict]:
+def lookup_department_budget(db_path: str, dept_id: str) -> dict | None:
     """
     Return department budget info including computed budget_remaining_pct.
     """
@@ -188,8 +218,9 @@ def lookup_department_budget(db_path: str, dept_id: str) -> Optional[dict]:
         d = dict(row)
         remaining = d["total_budget"] - d["spent_ytd"]
         d["budget_remaining"] = remaining
-        d["budget_remaining_pct"] = (remaining / d["total_budget"] * 100.0
-                                      if d["total_budget"] > 0 else 0.0)
+        d["budget_remaining_pct"] = (
+            remaining / d["total_budget"] * 100.0 if d["total_budget"] > 0 else 0.0
+        )
         return d
     finally:
         conn.close()
