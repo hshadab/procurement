@@ -1,0 +1,39 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-json
+      - id: check-toml
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.3.0
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.8.0
+    hooks:
+      - id: mypy
+        additional_dependencies:
+          - types-requests>=2.31.0
+        args:
+          - --ignore-missing-imports
+          - --python-version=3.10
+        exclude: ^(model/|scripts/|tests/)
+
+  - repo: local
+    hooks:
+      - id: check-env-not-committed
+        name: Check .env not committed
+        entry: bash -c 'if git diff --cached --name-only | grep -q "^\.env$"; then echo "Error: .env file should not be committed"; exit 1; fi'
+        language: system
+        pass_filenames: false

@@ -5,10 +5,12 @@ Creates sc_req_item records and attaches proof files via the Table API
 and Attachment API.
 """
 
+import functools
 import json
 import logging
 import os
-from typing import Optional
+import time
+from typing import Callable, Optional, TypeVar
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +25,55 @@ from python.config import (
     DECISION_TO_APPROVAL, DECISION_DESCRIPTION,
 )
 from python.encoder import QuoteData
+
+
+T = TypeVar("T")
+
+
+def retry_with_backoff(
+    max_retries: int = 3,
+    base_delay: float = 1.0,
+    max_delay: float = 30.0,
+    exponential_base: float = 2.0,
+    retryable_exceptions: tuple = (requests.exceptions.ConnectionError,
+                                   requests.exceptions.Timeout) if REQUESTS_AVAILABLE else (),
+) -> Callable[[Callable[..., T]], Callable[..., T]]:
+    """Decorator that retries a function with exponential backoff.
+
+    Args:
+        max_retries: Maximum number of retry attempts.
+        base_delay: Initial delay between retries in seconds.
+        max_delay: Maximum delay between retries.
+        exponential_base: Base for exponential backoff calculation.
+        retryable_exceptions: Tuple of exception types that should trigger retry.
+
+    Returns:
+        Decorated function with retry logic.
+    """
+    def decorator(func: Callable[..., T]) -> Callable[..., T]:
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs) -> T:
+            last_exception = None
+            for attempt in range(max_retries + 1):
+                try:
+                    return func(*args, **kwargs)
+                except retryable_exceptions as e:
+                    last_exception = e
+                    if attempt < max_retries:
+                        delay = min(base_delay * (exponential_base ** attempt), max_delay)
+                        logger.warning(
+                            "Attempt %d/%d failed: %s. Retrying in %.1fs...",
+                            attempt + 1, max_retries + 1, str(e), delay
+                        )
+                        time.sleep(delay)
+                    else:
+                        logger.error(
+                            "All %d attempts failed. Last error: %s",
+                            max_retries + 1, str(e)
+                        )
+            raise last_exception  # type: ignore
+        return wrapper
+    return decorator
 
 
 class ServiceNowClient:
@@ -82,10 +133,13 @@ class ServiceNowClient:
     # ------------------------------------------------------------------
     # Create procurement request
     # ------------------------------------------------------------------
+    @retry_with_backoff(max_retries=3, base_delay=1.0)
     def create_request(self, quote: QuoteData, decision: str, confidence: float,
                        model_hash: str, proof_file: Optional[str] = None) -> dict:
         """
         Create an sc_req_item record in ServiceNow.
+
+        This method is decorated with retry logic for transient network errors.
 
         Returns the created record dict (includes sys_id, number, etc.).
         """
@@ -136,10 +190,13 @@ class ServiceNowClient:
     # ------------------------------------------------------------------
     # Attach proof file
     # ------------------------------------------------------------------
+    @retry_with_backoff(max_retries=3, base_delay=1.0)
     def attach_file(self, sys_id: str, file_path: str,
                     content_type: str = "application/json") -> dict:
         """
         Attach a file (proof JSON) to an existing sc_req_item record.
+
+        This method is decorated with retry logic for transient network errors.
 
         Returns the attachment record dict.
         """

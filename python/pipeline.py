@@ -1,6 +1,9 @@
 """
 Pipeline generator — yields step-event dicts for the Web UI.
 
+This module provides the core pipeline logic for the Verifiable Procurement Demo.
+It orchestrates the 6-step workflow: Quote → Extract → Enrich → Classify → Prove → Deliver.
+
 Each step dict has:
     step        Unique step key (quote, extract, enrich, classify, prove, snow)
     title       Human-readable title
@@ -10,6 +13,18 @@ Each step dict has:
     metricLabel Short context for the metric
     color       Annotation color category: intake | ai | enterprise | decision | zkml | servicenow
     data        Step-specific payload (varies by step)
+
+Functions:
+    list_scenario_options: Return JSON-serializable list of scenario summaries.
+    run_pipeline: Generator yielding step events for a single scenario.
+    run_all_scenarios: Generator yielding events for all 4 scenarios sequentially.
+
+Example:
+    >>> for step in run_pipeline(scenario_idx=0, prove=False, snow=False):
+    ...     print(step["step"], step["title"])
+    quote Vendor Quote Received
+    extract Structured Fields Extracted
+    ...
 """
 
 import json
@@ -71,8 +86,20 @@ SCENARIO_PREVIEW_NARRATIVES = {
 }
 
 
-def list_scenario_options():
-    """Return a JSON-serialisable list of scenario summaries."""
+def list_scenario_options() -> list[dict]:
+    """Return a JSON-serializable list of scenario summaries.
+
+    Each scenario dict contains:
+        index: Scenario index (0-3)
+        label: Human-readable label (vendor name + amount)
+        vendor: Vendor name
+        amount: Dollar amount
+        category: Spend category
+        expected: Expected decision (AUTO_APPROVE, NEEDS_MANAGER, NEEDS_VP, BLOCK)
+
+    Returns:
+        List of scenario summary dicts for UI display.
+    """
     out = []
     for i, s in enumerate(SCENARIOS):
         out.append({
@@ -482,15 +509,36 @@ def _step_snow(snow: bool, quote: QuoteData, decision: str, confidence: float,
 
 def run_pipeline(scenario_idx: int = 0, prove: bool = False,
                  snow: bool = False):
-    """
-    Generator that yields step-event dicts for each stage of the
-    procurement pipeline.
+    """Generator that yields step-event dicts for each stage of the pipeline.
 
-    Parameters
-    ----------
-    scenario_idx : int   Which demo scenario (0-3)
-    prove        : bool  Generate zkML proof
-    snow         : bool  Push to ServiceNow
+    This is the core pipeline function that processes a single procurement
+    scenario through all 6 steps:
+        1. Quote: Ingest the vendor quote document
+        2. Extract: Extract structured fields (via Claude API or demo data)
+        3. Enrich: Look up vendor/department data from the database
+        4. Classify: Run the policy-gate MLP model
+        5. Prove: Generate zkML proof (if enabled)
+        6. Deliver: Push to ServiceNow (if enabled)
+
+    Args:
+        scenario_idx: Which demo scenario to run (0-3). Default 0.
+            0 = Atlassian (AUTO_APPROVE)
+            1 = Shadowy Consulting (BLOCK)
+            2 = Acme Corp (NEEDS_MANAGER)
+            3 = BigBrand Agency (NEEDS_VP)
+        prove: Whether to generate a cryptographic zkML proof. Default False.
+        snow: Whether to push results to ServiceNow. Default False.
+
+    Yields:
+        dict: Step event dicts with keys: step, title, detail, annotation,
+              metric, metricLabel, color, data.
+
+    Raises:
+        ValueError: If scenario_idx is out of range.
+
+    Example:
+        >>> for step in run_pipeline(0, prove=False, snow=False):
+        ...     print(f"{step['step']}: {step['title']}")
     """
 
     from python.config import validate_paths
@@ -523,9 +571,28 @@ def run_pipeline(scenario_idx: int = 0, prove: bool = False,
 
 
 def run_all_scenarios(prove: bool = False, snow: bool = False):
-    """
-    Generator that runs all 4 demo scenarios sequentially, yielding
-    intro / step / summary events suitable for a presentation-mode UI.
+    """Generator that runs all 4 demo scenarios sequentially.
+
+    This function is designed for presentation mode, yielding events in
+    a sequence suitable for the Web UI animation:
+        1. Intro event for each scenario (shows vendor/amount/expected decision)
+        2. Step events for each of the 6 pipeline stages
+        3. Summary event at the end (shows all 4 results together)
+
+    Args:
+        prove: Whether to generate zkML proofs for each scenario. Default False.
+        snow: Whether to push results to ServiceNow. Default False.
+
+    Yields:
+        dict: Event dicts with 'type' key indicating event type:
+            - 'intro': Scenario introduction card
+            - 'step': Pipeline step event (has scenario_idx context)
+            - 'summary': Final summary of all 4 scenarios
+
+    Example:
+        >>> for event in run_all_scenarios(prove=True, snow=False):
+        ...     if event['type'] == 'summary':
+        ...         print(f"Completed {len(event['scenarios'])} scenarios")
     """
     results = []
 

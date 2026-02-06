@@ -1,5 +1,7 @@
 # Verifiable Procurement Demo
 
+Powered by [Jolt Atlas zkML](https://github.com/ICME-Lab/jolt-atlas)
+
 ## How It Works (Plain English)
 
 Imagine you receive a vendor quote for new software licenses. Today, someone
@@ -349,55 +351,172 @@ Database:
 ## File Structure
 
 ```
-web/
-  app.py                    Flask web UI (presentation mode)
-  templates/index.html      Single-page UI with step animations
-
-model/
-  gen.py                    Training script (FAR-based policy rules)
-  network.onnx              Trained ONNX model
-  network.meta.toml         Jolt Atlas sidecar metadata
-  vocab.json                Feature vocabulary
-  meta.json                 Model metadata
-
-python/
-  orchestrator.py           Main entry point (scenario + quote modes)
-  encoder.py                Feature encoding (QuoteData -> 64-dim vector)
-  pipeline.py               SSE pipeline generator for web UI
-  quote_extractor.py        Demo scenarios + build_quote_from_parts()
-  pdf_parser.py             Claude API quote extraction
-  db.py                     SQLite vendor/budget database
-  servicenow_client.py      ServiceNow REST API client
-  config.py                 Paths, credentials, model settings
-
-sample_quotes/
-  quote_atlassian.txt       $4,500 Jira renewal (AUTO_APPROVE)
-  quote_shadowy.txt         $285K consulting (BLOCK)
-  quote_acme.txt            $47K Dell servers (NEEDS_MANAGER)
-  quote_bigbrand.txt        $180K marketing campaign (NEEDS_VP)
-
-data/
-  procurement.db            SQLite database (created by --init-db)
-
-scripts/
-  demo.sh                   Run all scenarios
-  train_model.sh            Train + export ONNX
-  test_roundtrip.sh         Smoke test: encode -> prove -> verify
-  init_db.sh                Initialize database
-  verify_snow.py            ServiceNow connectivity check
-
-docs/
-  servicenow_setup.md       ServiceNow developer instance setup guide
+procurement/
+├── python/                     # Core Python modules
+│   ├── config.py               # Configuration, paths, environment validation
+│   ├── db.py                   # SQLite vendor/budget database
+│   ├── encoder.py              # Feature encoding (QuoteData → 64-dim vector)
+│   ├── orchestrator.py         # CLI entry point (scenario + quote modes)
+│   ├── pdf_parser.py           # Claude API quote extraction with sanitization
+│   ├── pipeline.py             # SSE pipeline generator for web UI
+│   ├── quote_extractor.py      # Demo scenarios + build_quote_from_parts()
+│   └── servicenow_client.py    # ServiceNow REST API client with retry logic
+│
+├── web/                        # Flask web application
+│   ├── app.py                  # Flask server with /health endpoint
+│   ├── templates/
+│   │   └── index.html          # Main UI template
+│   └── static/
+│       ├── css/styles.css      # Stylesheet with loading states
+│       └── js/app.js           # Frontend JavaScript
+│
+├── model/                      # ML model files
+│   ├── gen.py                  # Training script (FAR-based policy rules)
+│   ├── network.onnx            # Trained ONNX model
+│   ├── network.meta.toml       # Jolt Atlas sidecar metadata
+│   ├── vocab.json              # Feature vocabulary
+│   └── meta.json               # Model metadata
+│
+├── tests/                      # Test suite
+│   ├── conftest.py             # Pytest fixtures
+│   ├── test_db.py              # Database tests
+│   ├── test_encoder.py         # Encoder tests
+│   ├── test_quote_extractor.py # Quote extractor tests
+│   └── test_servicenow_client.py # ServiceNow client tests
+│
+├── config/                     # Configuration files
+│   └── scenarios.json          # Demo scenario definitions
+│
+├── sample_quotes/              # Sample vendor quotes for testing
+│   ├── quote_atlassian.txt     # $4,500 Jira renewal (AUTO_APPROVE)
+│   ├── quote_shadowy.txt       # $285K consulting (BLOCK)
+│   ├── quote_acme.txt          # $47K Dell servers (NEEDS_MANAGER)
+│   └── quote_bigbrand.txt      # $180K marketing campaign (NEEDS_VP)
+│
+├── scripts/                    # Utility scripts
+│   ├── build_assets.py         # CSS/JS minification
+│   ├── demo.sh                 # Run all scenarios
+│   ├── init_db.sh              # Initialize database
+│   ├── test_roundtrip.sh       # Smoke test: encode → prove → verify
+│   ├── train_model.sh          # Train + export ONNX
+│   └── verify_snow.py          # ServiceNow connectivity check
+│
+├── docs/                       # Documentation
+│   └── servicenow_setup.md     # ServiceNow setup guide
+│
+├── data/                       # Runtime data (gitignored)
+│   └── procurement.db          # SQLite database (created by --init-db)
+│
+├── .github/workflows/          # CI/CD
+│   └── ci.yml                  # GitHub Actions workflow
+│
+├── pyproject.toml              # Project metadata and tool configuration
+├── requirements.txt            # Production dependencies (pinned)
+├── requirements-dev.txt        # Development dependencies
+├── .pre-commit-config.yaml     # Pre-commit hooks configuration
+├── Dockerfile                  # Multi-stage Docker build
+├── .dockerignore               # Docker build exclusions
+├── LICENSE                     # MIT License
+├── CONTRIBUTING.md             # Contribution guidelines
+└── README.md                   # This file
 ```
 
 ## Prerequisites
 
 - Python 3.10+ with PyTorch, ONNX, NumPy
-- `pip install anthropic` (for quote parsing mode)
-- `pip install flask` (for web UI)
-- `pip install requests` (for ServiceNow integration)
 - Jolt Atlas built in release mode (`cargo build --release -p clawguard` in jolt-atlas)
 - SRS file at `<jolt-atlas-dir>/dory_srs_22_variables.srs`
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/hshadab/procurement.git
+cd procurement
+
+# Create and activate virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# For development (includes testing and linting tools)
+pip install -r requirements-dev.txt
+```
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed development guidelines.
+
+### Running Tests
+
+```bash
+# Run all tests
+pytest -v
+
+# Run with coverage report
+pytest --cov=python --cov=web --cov-report=term-missing
+
+# Run specific test file
+pytest tests/test_encoder.py -v
+```
+
+### Linting and Type Checking
+
+```bash
+# Lint with Ruff
+ruff check python/ web/
+
+# Format code
+ruff format python/ web/
+
+# Type check with mypy
+mypy python/ --ignore-missing-imports
+```
+
+### Pre-commit Hooks
+
+Install pre-commit hooks to automatically run linting and formatting on commit:
+
+```bash
+pip install pre-commit
+pre-commit install
+```
+
+## Docker
+
+Build and run the application in a Docker container:
+
+```bash
+# Build the image
+docker build -t procurement-demo .
+
+# Run the container
+docker run -p 5001:5001 procurement-demo
+
+# Run with environment variables
+docker run -p 5001:5001 \
+  -e SNOW_INSTANCE=https://your-instance.service-now.com \
+  -e SNOW_USER=admin \
+  -e SNOW_PASSWORD=secret \
+  procurement-demo
+```
+
+The Docker image uses a multi-stage build for a smaller final image and runs as a
+non-root user for security. A health check endpoint at `/health` is used for
+container orchestration.
+
+## CI/CD
+
+GitHub Actions runs the following checks on every push and pull request:
+
+- **Lint & Type Check**: Ruff linter and mypy type checker
+- **Tests**: pytest on Python 3.10, 3.11, and 3.12 with coverage
+- **Security Scan**: pip-audit for dependency vulnerabilities
+- **Docker Build**: Builds and tests the Docker image
+
+See [.github/workflows/ci.yml](.github/workflows/ci.yml) for the full workflow.
 
 ## Configuration
 

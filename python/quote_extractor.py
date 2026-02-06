@@ -3,13 +3,63 @@ Demo Scenario Provider — pre-built scenarios and quote data merger.
 
 In production this would call an LLM to parse vendor quote PDFs.
 Here we provide four canonical scenarios that exercise each decision path.
+
+Scenarios can be loaded from config/scenarios.json or fall back to
+hardcoded defaults if the file is not found.
 """
 
-from typing import Optional
+import json
+import logging
+from typing import List, Optional
 
 from python.encoder import QuoteData
+from python.config import SCENARIOS_PATH
 
-SCENARIOS = [
+logger = logging.getLogger(__name__)
+
+
+def _load_scenarios_from_json() -> tuple[List[QuoteData], List[str]] | None:
+    """Load scenarios from JSON config file.
+
+    Returns:
+        Tuple of (scenarios list, expected decisions list) or None if file not found.
+    """
+    try:
+        with open(SCENARIOS_PATH) as f:
+            data = json.load(f)
+
+        scenarios = []
+        expected = []
+
+        for item in data.get("scenarios", []):
+            scenarios.append(QuoteData(
+                vendor_name=item["vendor_name"],
+                amount=float(item["amount"]),
+                category=item["category"],
+                vendor_tier=item["vendor_tier"],
+                contract_status=item["contract_status"],
+                urgency=item["urgency"],
+                budget_remaining_pct=float(item["budget_remaining_pct"]),
+                prior_violations=int(item["prior_violations"]),
+                sole_source=item["sole_source"],
+                historical_spend_ytd=float(item["historical_spend_ytd"]),
+                description=item.get("description"),
+            ))
+            expected.append(item["expected_decision"])
+
+        logger.debug("Loaded %d scenarios from %s", len(scenarios), SCENARIOS_PATH)
+        return scenarios, expected
+
+    except FileNotFoundError:
+        logger.debug("Scenarios file not found at %s, using defaults", SCENARIOS_PATH)
+        return None
+    except (json.JSONDecodeError, KeyError) as e:
+        logger.warning("Error loading scenarios from %s: %s, using defaults", SCENARIOS_PATH, e)
+        return None
+
+
+# Default hardcoded scenarios (fallback if JSON not found)
+_DEFAULT_SCENARIOS = [
     # Scenario 0: Small SaaS renewal, gold vendor, active contract
     # Expected: AUTO_APPROVE
     QuoteData(
@@ -75,7 +125,15 @@ SCENARIOS = [
     ),
 ]
 
-SCENARIO_EXPECTED_DECISIONS = ["AUTO_APPROVE", "BLOCK", "NEEDS_MANAGER", "NEEDS_VP"]
+_DEFAULT_EXPECTED_DECISIONS = ["AUTO_APPROVE", "BLOCK", "NEEDS_MANAGER", "NEEDS_VP"]
+
+# Load from JSON or use defaults
+_loaded = _load_scenarios_from_json()
+if _loaded:
+    SCENARIOS, SCENARIO_EXPECTED_DECISIONS = _loaded
+else:
+    SCENARIOS = _DEFAULT_SCENARIOS
+    SCENARIO_EXPECTED_DECISIONS = _DEFAULT_EXPECTED_DECISIONS
 
 
 def build_quote_from_parts(pdf_data: dict, vendor_record: dict,

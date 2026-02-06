@@ -1,6 +1,7 @@
-anthropic
-flask
-requests
-torch
-onnx
-numpy
+# Core dependencies - pinned for reproducibility
+anthropic>=0.39.0,<1.0.0
+flask>=3.0.0,<4.0.0
+requests>=2.31.0,<3.0.0
+torch>=2.0.0,<3.0.0
+onnx>=1.15.0,<2.0.0
+numpy>=1.24.0,<2.0.0

@@ -8,9 +8,37 @@ Claude-extracted quote fields with internal lookup data.
 import datetime
 import logging
 import sqlite3
-from typing import Optional
+from contextlib import contextmanager
+from typing import Generator, Optional
 
 logger = logging.getLogger(__name__)
+
+
+@contextmanager
+def db_connection(db_path: str) -> Generator[sqlite3.Connection, None, None]:
+    """Context manager for SQLite database connections.
+
+    Ensures proper connection cleanup even when exceptions occur.
+    Sets row_factory to sqlite3.Row for dict-like access.
+
+    Args:
+        db_path: Path to the SQLite database file.
+
+    Yields:
+        sqlite3.Connection: An open database connection.
+
+    Example:
+        >>> with db_connection("data/procurement.db") as conn:
+        ...     cursor = conn.cursor()
+        ...     cursor.execute("SELECT * FROM vendors")
+        ...     rows = cursor.fetchall()
+    """
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        yield conn
+    finally:
+        conn.close()
 
 _FISCAL_YEAR = datetime.date.today().year
 

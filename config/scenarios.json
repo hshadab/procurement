@@ -1,0 +1,60 @@
+{
+  "scenarios": [
+    {
+      "vendor_name": "Atlassian Pty Ltd",
+      "amount": 4500.00,
+      "category": "it_software",
+      "vendor_tier": "gold",
+      "contract_status": "preferred",
+      "urgency": "low",
+      "budget_remaining_pct": 72.0,
+      "prior_violations": 0,
+      "sole_source": "competitive",
+      "historical_spend_ytd": 38000.00,
+      "description": "Annual Jira Cloud renewal — 25 seats",
+      "expected_decision": "AUTO_APPROVE"
+    },
+    {
+      "vendor_name": "Shadowy Consulting LLC",
+      "amount": 285000.00,
+      "category": "consulting",
+      "vendor_tier": "unrated",
+      "contract_status": "none",
+      "urgency": "high",
+      "budget_remaining_pct": 3.0,
+      "prior_violations": 3,
+      "sole_source": "emergency_sole",
+      "historical_spend_ytd": 0.00,
+      "description": "Emergency IT transformation advisory — 6 month engagement",
+      "expected_decision": "BLOCK"
+    },
+    {
+      "vendor_name": "Acme Corp",
+      "amount": 47000.00,
+      "category": "it_hardware",
+      "vendor_tier": "silver",
+      "contract_status": "none",
+      "urgency": "medium",
+      "budget_remaining_pct": 45.0,
+      "prior_violations": 0,
+      "sole_source": "limited",
+      "historical_spend_ytd": 120000.00,
+      "description": "Rack servers for ML training cluster — 4x Dell PowerEdge R760",
+      "expected_decision": "NEEDS_MANAGER"
+    },
+    {
+      "vendor_name": "BigBrand Agency",
+      "amount": 180000.00,
+      "category": "marketing",
+      "vendor_tier": "bronze",
+      "contract_status": "active",
+      "urgency": "high",
+      "budget_remaining_pct": 55.0,
+      "prior_violations": 1,
+      "sole_source": "sole_source",
+      "historical_spend_ytd": 95000.00,
+      "description": "Q3 product launch campaign — digital + print media buy",
+      "expected_decision": "NEEDS_VP"
+    }
+  ]
+}
